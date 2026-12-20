@@ -1,53 +1,76 @@
-# Comparative Analysis of Tiny Machine Learning Models for Maize Crop Disease Identification
+# Tiny Machine Learning Models for Maize Disease Identification
 
-This repository presents a comparative analysis of tiny machine learning models for maize crop disease identification. The project focuses on leveraging various lightweight models to accurately classify different diseases affecting maize crops.
+This project compares five small neural networks that identify maize leaf diseases from photos. The aim is to find models accurate enough to be useful and small enough for low-cost devices.
 
-## Authors
+![Sample leaves from each class](images/leaves.png)
 
-## Datasets
-The Datasets directory contains the "MaizeDiseaseImage_Classification_Dataset_Ghana," which includes images of maize crops affected by various diseases. The dataset is organized into five directories:
+The models recognise five classes: blight, common rust, gray leaf spot, streak virus and healthy leaves.
 
-* Blight
-* Common_rust
-* Grapy_leaf_spot
-* Healthy
-* Streak_virus
+## Results
 
-Each directory contains images corresponding to the respective maize crop diseases
+| Model | Size | Accuracy, all 5 classes | Accuracy, 4 published classes | Same, without near copies |
+| --- | ---: | ---: | ---: | ---: |
+| MobileNet | 13.0 MB | 98.5% | 99.3% | 99.0% |
+| Custom CNN (`dnn`) | 1.3 MB | 96.4% | 97.3% | 96.1% |
+| SqueezeNet-style | 485 KB | 96.3% | 96.9% | 96.6% |
+| ShuffleNet-style | 85 KB | 93.4% | 93.0% | 89.5% |
+| EfficientNetB0 | 16.3 MB | 22.3% | 24.1% | 26.3% |
 
-#### Sample Images
-![alt text](https://github.com/Fortune-Labs/Comparative_Analysis_of_Tiny_Machine-Learning_Models_for_Maize_Crop_Disease_Identification/blob/master/images/leaves.png?raw=true)
+- **All 5 classes:** recorded in the training notebooks, on 3,954 validation images.
+- **4 published classes:** measured again with `evaluate.py` on the saved models and the 3,134 validation images in this repository.
+- **Without near copies:** the same test on the 1,859 images with no close match in the training set.
 
-## Models
-The models directory encompasses six subdirectories, each dedicated to a specific tiny machine learning model:
+MobileNet is the most accurate. SqueezeNet-style gives the best balance, at about 27 times smaller for around 2 points less accuracy.
 
-* dnn
-* efficientnet
-* inception
-* mobilenet
-* shufflenet
-* squeezenet
-Within each model directory, you'll find the trained models and TensorFlow Lite (TFLite) files.
+EfficientNetB0 reached 99% on training images but failed on validation images. A likely cause is that images were scaled to 0–1, while the Keras version expects 0–255. This has not been retested.
 
-### Model Descriptions:
-1. DNN: Represents a basic deep neural network.
-EfficientNet: Utilizes the EfficientNet architecture for efficient image classification.
-2. Inception: Implements the Inception architecture known for its utilization of inception modules.
-3. MobileNet: Employs the MobileNet architecture optimized for mobile and embedded vision applications.
-4. ShuffleNet: Utilizes the ShuffleNet architecture designed for efficient model inference.
-5. SqueezeNet: Implements the SqueezeNet architecture, emphasizing smaller model size and faster inference.
-### How to Use
-Dataset Preparation: Ensure the "MaizeDiseaseImage_Classification_Dataset_Ghana" dataset is properly organized in the Datasets directory.
+## Limitations
 
-Model Selection: Choose the desired tiny machine learning model from the models directory based on your requirements for model size, inference speed, and accuracy.
+- **Copies in the dataset:** it includes repeated and augmented versions of the same photos, and these were split by file name instead of by leaf. At least 1,275 of the 3,134 published validation images closely match a training image, including nearly all blight images. Accuracy on new photos is likely to be lower, and blight accuracy cannot be judged from this split.
+- **No separate test set:** the notebooks call their final score "test accuracy", but it uses the validation images.
+- **Missing class:** the streak virus images are not in this repository, so the five-class training cannot be repeated from it alone.
+- **Simplified models:** the ShuffleNet and SqueezeNet models follow the ideas of those designs but are not exact copies. The ShuffleNet version has no channel shuffle.
+- **Not tested on a device here:** this repository does not include microcontroller measurements.
 
-Model Training: Train the selected model using the provided dataset or your custom dataset, depending on your specific maize crop disease identification requirements.
+## Reproduce the accuracy check
 
-Model Evaluation: Evaluate the trained model's performance using appropriate evaluation metrics, such as accuracy, precision, recall, and F1 score, to assess its effectiveness in identifying maize crop diseases.
+You need Python 3.12.
 
-Model Deployment: Deploy the trained model to your desired platform or device for real-time maize crop disease identification and monitoring applications.
+```bash
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python evaluate.py
+```
 
-## Contributions
-Contributions to this project are welcome. If you have any improvements, bug fixes, or additional models to contribute, feel free to submit a pull request.
+To check selected models only, add their names: `python evaluate.py mobilenet dnn`.
 
-## License
+The full download is about 320 MB because it includes the images. To get only the code and models:
+
+```bash
+git clone --filter=blob:none --sparse https://github.com/Fortune-Labs/Comparative_Analysis_of_Tiny_Machine-Learning_Models_for_Maize_Crop_Disease_Identification.git
+cd Comparative_Analysis_of_Tiny_Machine-Learning_Models_for_Maize_Crop_Disease_Identification
+git sparse-checkout set images models
+```
+
+## Training
+
+All models used 96 × 96 colour images, 20 epochs, a batch size of 32, the Adam optimizer and an 80/20 training and validation split. MobileNet and EfficientNetB0 started from ImageNet weights. The notebooks in `models/` need TensorFlow 2, OpenCV, pandas, seaborn, matplotlib and scikit-learn, which are not in `requirements.txt`.
+
+The confusion matrix, classification report and ROC outputs were removed from the notebooks. The validation images had been shuffled, so predictions were compared with the wrong labels. The code is now fixed, and running the notebooks will create correct versions.
+
+## Dataset
+
+| Class | Images in this repository |
+| --- | ---: |
+| Blight | 4,099 |
+| Common rust | 3,480 |
+| Gray leaf spot | 4,152 |
+| Healthy | 3,948 |
+| Streak virus | Not included |
+
+## Publication
+
+F. A. Wulnye, E. A. Arthur, D. A. N. Gookyi. "Comparative analysis of tiny machine learning models for maize crop disease identification." *Journal of Applied Science and Information Technology*, 2024.
+
+The paper reports 97.32% for MobileNet and 96.38% for the custom model. The MobileNet figure differs from the table above because the saved notebook records a different result.
