@@ -69,8 +69,16 @@ The confusion matrix, classification report and ROC outputs were removed from th
 | Healthy | 3,948 |
 | Streak virus | Not included |
 
+The images were combined from public sources, and augmented versions were added:
+
+- N. Mduma et al. [The Nelson Mandela African Institution of Science and Technology Maize dataset](https://doi.org/10.7910/DVN/GDON8Q). Harvard Dataverse, 2022. CC0 1.0.
+- P. K. Mensah et al. [Dataset for Crop Pest and Disease Detection](https://doi.org/10.17632/bwh3zbpkpv.1). Mendeley Data, 2023. CC BY 4.0.
+- Images from Kaggle. The exact Kaggle dataset is not recorded in the paper.
+
+Please credit the original sources if you reuse these images.
+
 ## Publication
 
-F. A. Wulnye, E. A. Arthur, D. A. N. Gookyi. "Comparative analysis of tiny machine learning models for maize crop disease identification." *Journal of Applied Science and Information Technology*, 2024.
+F. A. Wulnye, E. A. E. Arthur, D. A. N. Gookyi. "[Comparative analysis of tiny machine learning models for maize crop disease identification](https://csirjasit.org/index.php/journal/article/view/2)." *Journal of Applied Science and Information Technology*, 2024.
 
-The paper reports 97.32% for MobileNet and 96.38% for the custom model. The MobileNet figure differs from the table above because the saved notebook records a different result.
+The accuracies in the first column of the results table match Table 3 of the paper. The paper's abstract gives different figures, such as 97.32% for MobileNet, which the saved notebooks do not reproduce.
